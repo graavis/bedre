@@ -1,0 +1,3 @@
+This installs Bedre, a drum plugin.
+
+If your DAW is open, close it first. Afterwards Bedre is under instruments, by the maker Bedre.

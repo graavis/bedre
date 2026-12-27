@@ -1,0 +1,49 @@
+name: Build
+on: { push: { branches: [main] }, workflow_dispatch: {} }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -A x64 -DBEDRE_TESTS=ON
+      - run: cmake --build build --config Release --parallel --target Bedre_All BedreTest
+      - name: Bedre's own tests
+        run: |
+          ./build/Release/BedreTest.exe "$(cygpath -w "$PWD/shots")"
+      - name: Installer
+        run: |
+          V=$(sed -n 's/^project(Bedre VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt); mkdir -p dist
+          command -v makensis || test -x "/c/Program Files (x86)/NSIS/makensis.exe" || choco install nsis -y --no-progress
+          export PATH="$PATH:/c/Program Files (x86)/NSIS"; W=$(cygpath -w "$PWD"); A="$W\\build\\Bedre_artefacts\\Release"
+          cd installer && MSYS_NO_PATHCONV=1 makensis -INPUTCHARSET UTF8 -DVERSION=$V "-DVST3=$A\\VST3\\Bedre.vst3" "-DAPP=$A\\Standalone\\Bedre.exe" "-DOUT=$W\\dist\\Bedre $V Setup.exe" windows.nsi
+      - name: Install it, validate the installed plugin, uninstall
+        shell: pwsh
+        run: |
+          $s = Get-ChildItem dist/*.exe; Start-Process $s.FullName -ArgumentList '/S' -Wait
+          $p = "$env:CommonProgramFiles\VST3\Bedre.vst3"; if (!(Test-Path "$p\Contents\x86_64-win\Bedre.vst3")) { throw "not installed" }
+          Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip -OutFile pv.zip; Expand-Archive pv.zip pv
+          $r = Start-Process pv/pluginval.exe -ArgumentList '--strictness-level','8','--validate-in-process','--output-dir','pvlog','--validate',"`"$p`"" -Wait -PassThru -NoNewWindow
+          Get-ChildItem pvlog -ErrorAction SilentlyContinue | Get-Content -Tail 25; if ($r.ExitCode -ne 0) { throw "pluginval failed: $($r.ExitCode)" }
+          Start-Process "$env:ProgramFiles\Bedre\Uninstall.exe" -ArgumentList '/S' -Wait; Start-Sleep 5; if (Test-Path $p) { throw "still there" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows, path: "dist/*\nshots/*\npvlog/*" }
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./installer/build-mac.sh
+      - name: Install it, then Apple's and Tracktion's validators
+        run: |
+          sudo installer -pkg dist/*.pkg -target /
+          lipo -archs "/Library/Audio/Plug-Ins/Components/Bedre.component/Contents/MacOS/Bedre"
+          killall -9 AudioComponentRegistrar || true
+          mkdir -p logs; auval -v aumu Bed1 Bdre | tee logs/auval.txt | tail -40; grep -q "AU VALIDATION SUCCEEDED" logs/auval.txt
+          curl -sL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip; unzip -q pv.zip
+          for f in Components/Bedre.component VST3/Bedre.vst3; do pluginval.app/Contents/MacOS/pluginval --strictness-level 8 --validate "/Library/Audio/Plug-Ins/$f" > logs/pv.txt 2>&1 || { tail -40 logs/pv.txt; exit 1; }; tail -3 logs/pv.txt; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac, path: "dist/*\nlogs/*" }

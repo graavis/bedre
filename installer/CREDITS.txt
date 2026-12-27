@@ -1,0 +1,32 @@
+BEDRE: CREDITS
+
+DRUM SOUNDS
+
+LICENSED CC BY 4.0
+Naked Drums by Wilkinson Audio
+https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums
+https://creativecommons.org/licenses/by/4.0/
+Changes: mixed, trimmed, filtered, shaped and level-matched. The tom3 hits are also distorted.
+  Used in Studija, the toms of Garāža and the cymbals of Mauss.
+
+
+PUBLIC DOMAIN (CC0), WITH THANKS
+Karoryfer Samples, https://shop.karoryfer.com/ : Big Rusty Drums, Swirly Drums, Gogodze Phu vol II, Unruly Drums, Frankensnare
+Versilian Studios, https://versilian-studios.com/ : Virtuosity Drums
+
+GROOVES
+
+"From your songs": written for Bedre from the beat patterns measured in the reference mp3s.
+Written for Bedre in familiar styles: Dream Pop, Shoegaze Wall, Slowcore, Rainy Window, Empty Flat, Sad Waltz, Slow Dance, Post-punk, Motorik, Garage Rock, Surf, Floor Tom Indie, Emo Half-time, Emo Fast, Math Pop, Indie Shuffle, Indie Waltz, D-beat, Skate Punk, Dance Punk, Boom Bap, Lo-fi Study, Drunk Beat, Dark Trip-hop, Cloud, Memphis Tape, Jungle Light, Synth Pop, Cold Wave, House, Two-step, Electro.
+Some fills in these written families, and everything else in the library: played by real drummers, from the Groove MIDI Dataset by Google LLC,
+licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+https://magenta.tensorflow.org/datasets/groove
+Jon Gillick, Adam Roberts, Jesse Engel, Douglas Eck and David Bamman,
+"Learning to Groove with Inverse Sequence Transformations", ICML 2019.
+Changes made: cut into loops, timing offset removed, stray hits removed, drum levels evened out,
+notes mapped to General MIDI. Crashes were added on some chorus downbeats. Some choruses, and all
+intros, breakdowns and endings, were rearranged from the played parts.
+
+SOFTWARE
+Made with JUCE, https://juce.com. The Montserrat typeface is by The Montserrat Project Authors, SIL Open Font License 1.1.
+VST is a registered trademark of Steinberg Media Technologies GmbH.

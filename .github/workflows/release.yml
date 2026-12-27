@@ -1,0 +1,16 @@
+name: Release
+# Takes the installers from a finished Build run and puts them, with the zips, on the Releases page.
+on: { workflow_dispatch: { inputs: { run: { description: "Number of the Build run", required: true }, version: { description: "For example 1.0.0", required: true } } } }
+permissions: { contents: write, actions: read }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}", RUN: "${{ inputs.run }}", V: "${{ inputs.version }}", GH_REPO: "${{ github.repository }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh run download "$RUN" --dir in; find in -type f; mkdir out
+          for s in mac win; do d=in/$([ $s = mac ] && echo mac || echo windows); [ -d "$d/dist" ] || continue; mkdir -p "z/$s"; cp "$d"/dist/* installer/CREDITS.txt "z/$s/"; cp "$d"/dist/* out/; (cd z/$s && zip -qr "../../out/bedre-v${V%%.*}-$s.zip" .); done
+          (cd in && zip -qr ../out/test-results.zip . -x '*/dist/*')
+          gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" --title "Bedre $V" --notes "Installers and backup zips."
+          gh release upload "v$V" out/* --clobber
