@@ -123,7 +123,7 @@ public:
             twoLines (g, p.title(), sub);
         };
         auto* q = add ("Browse all grooves", [this] { e.open (Panel::grooves); }, 640, 16, 160, 34);
-        q->draw = [this] (Graphics& g, Btn&) { const auto& f = family(); twoLines (g, f.name, "Groove, " + String (f.bpm) + " bpm" + (e.query.isNotEmpty() || e.style >= 0 || e.tempo ? ", filtered" : "")); };
+        q->draw = [this] (Graphics& g, Btn&) { const auto& f = family(); twoLines (g, f.name, "Groove, " + String (f.bpm) + " bpm" + (f.signature() == "4/4" ? String() : ", " + f.signature()) + (e.query.isNotEmpty() || e.style >= 0 || e.tempo ? ", filtered" : "")); };
         add ("Settings", [this] { e.open (Panel::settings); }, 994, 18, 86, 30)->draw = [] (Graphics& g, Btn& b) { g.setColour (Colour (ON)); g.drawRoundedRectangle (b.getLocalBounds().toFloat().reduced (.5f), 14.5f, 1); txt (g, "Settings", 0, 0, 86, 30, 12.5f, semi, ON, Justification::centred); };
         add ("Play or stop", [this] { p.isPlaying() ? p.stopGroove() : p.startGroove(); }, 1088, 18, 72, 30)->draw = [this] (Graphics& g, Btn& b) { pill (g, b.getLocalBounds().toFloat(), p.isPlaying() ? STOP : ON); txt (g, p.isPlaying() ? "Stop" : "Play", 0, 0, 72, 30, 12.5f, semi, INK, Justification::centred); };
         add ("Dice, random mix of every drum that is not locked", [this] { p.dice(); }, 266, 90, 64, 26)->draw = [] (Graphics& g, Btn& b)
@@ -364,7 +364,7 @@ private:
         for (int f : e.found())
         {
             const auto& fam = p.library->families[(size_t) f]; auto b = std::make_unique<Btn> (fam.name, [this, f] { e.pickFamily (f, true); }); b->setBounds (i % 4 * 199, i / 4 * 39, 194, 34); ++i;
-            b->draw = [this, f, &fam] (Graphics& g, Btn&) { const bool on = p.family == f; pill (g, { 0, 0, 194, 34 }, on ? ON : OFF, 7); txt (g, fam.name, 11, 0, 145, 34, 12.5f, semi, on ? INK : SOFT); txt (g, String (fam.bpm), 140, 0, 43, 34, 11.5f, medium, on ? INK : SOFT, Justification::right); };
+            b->draw = [this, f, &fam] (Graphics& g, Btn&) { const bool on = p.family == f; pill (g, { 0, 0, 194, 34 }, on ? ON : OFF, 7); txt (g, fam.name, 11, 0, 145, 34, 12.5f, semi, on ? INK : SOFT); txt (g, (fam.signature() == "4/4" ? String() : fam.signature() + "   ") + String (fam.bpm), 100, 0, 83, 34, 11.5f, medium, on ? INK : SOFT, Justification::right); };
             row.addAndMakeVisible (*b); mine.push_back (std::move (b));
         }
         shown = i; row.setSize (794, juce::jmax (1, (i + 3) / 4 * 39)); shelf.setViewPosition (0, 0); repaintAll(); e.view().repaint();
@@ -465,7 +465,7 @@ void BedreEditor::timerCallback()
 std::vector<int> BedreEditor::found() const
 {
     std::vector<int> r; const auto q = query.trim(); const auto& l = *p.library;
-    for (size_t i = 0; i < l.families.size(); ++i) { const auto& f = l.families[i]; if ((style < 0 || f.group == style) && f.bpm >= tempos[tempo].lo && f.bpm <= tempos[tempo].hi && (q.isEmpty() || (f.name + " " + l.groups[f.group]).containsIgnoreCase (q))) r.push_back ((int) i); }
+    for (size_t i = 0; i < l.families.size(); ++i) { const auto& f = l.families[i]; if ((style < 0 || f.group == style) && f.bpm >= tempos[tempo].lo && f.bpm <= tempos[tempo].hi && (q.isEmpty() || (f.name + " " + l.groups[f.group] + " " + f.signature()).containsIgnoreCase (q))) r.push_back ((int) i); }
     return r;
 }
 void BedreEditor::stepGroove (int by)

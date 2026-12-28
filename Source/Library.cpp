@@ -176,10 +176,10 @@ void Library::loadGrooves()
     families.resize ((size_t) count);
     for (auto& f : families)
     {
-        f.name = text(); f.group = byte(); f.bpm = in.readShort(); f.beats = byte();
+        f.name = text(); f.group = byte(); f.bpm = in.readShort(); f.beats = byte(); f.unit = byte();
         for (int p = byte(); --p >= 0;)
         {
-            Block b; b.section = byte(); b.bars = byte(); b.length = b.bars * f.beats * 96;
+            Block b; b.section = byte(); b.bars = byte(); b.length = b.bars * f.beats * 384 / f.unit;
             const int notes = (juce::uint16) in.readShort();
             b.notes.reserve ((size_t) notes);
             for (int i = 0; i < notes; ++i) { const int t = (juce::uint16) in.readShort(); const int k = byte(), v = byte(); b.notes.push_back ({ t, (juce::uint8) k, (juce::uint8) v }); }

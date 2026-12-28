@@ -33,8 +33,9 @@ struct Note { int tick; juce::uint8 note, vel; };
 struct Block { int section = 0, bars = 1, length = 384; std::vector<Note> notes; };       // 96 ticks to a beat
 struct Family
 {
-    juce::String name; int group = 0, bpm = 120, beats = 4;
+    juce::String name; int group = 0, bpm = 120, beats = 4, unit = 4;     // beats / unit is the time signature
     std::array<std::vector<Block>, 6> parts;
+    juce::String signature() const { return juce::String (beats) + "/" + juce::String (unit); }
 };
 extern const char* const sectionNames[6];
 

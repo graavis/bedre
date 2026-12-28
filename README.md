@@ -8,9 +8,15 @@ Free to use, change and share.
 
 Get the installer from the [Releases page](https://github.com/graavis/bedre/releases).
 
-**Windows** (Cubase, Ableton Live, Reason and other VST3 hosts): run `Bedre 1.0.1 Setup.exe`. Windows warns about it because it isn't signed: press "More info", then "Run anyway". If your DAW doesn't show Bedre, let it rescan its VST3 plugins.
+**Windows** (Cubase, Ableton Live, Reason and other VST3 hosts): run `Bedre 1.0.2 Setup.exe`. Windows warns about it because it isn't signed: press "More info", then "Run anyway". If your DAW doesn't show Bedre, let it rescan its VST3 plugins.
 
-**Mac** (Logic Pro, and any VST3 host): open `Bedre 1.0.1.pkg`. macOS blocks it because it isn't signed: go to System Settings, Privacy & Security, and press "Open Anyway".
+**Mac** (Logic Pro, and any VST3 host): open `Bedre 1.0.2.pkg`. macOS blocks it because it isn't signed: go to System Settings, Privacy & Security, and press "Open Anyway".
+
+## Grooves in 3/4 and 6/8
+
+Bedre shows the time signature next to the tempo when a groove isn't in 4/4, and writes it into the MIDI file. Your DAW may still keep the project's own time signature when you drop the file in. The hits are in the right place either way, but the bar lines aren't until the project is in 3/4 or 6/8 too.
+
+In Cubase, set it in the Signature track. To let dropped files set it, turn off "Ignore Master Track Events on Merge" in Preferences, MIDI, MIDI File. Dropped files can then change the project's tempo track too.
 
 ## Your own sounds
 
