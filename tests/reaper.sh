@@ -10,10 +10,11 @@ cd "$BEDRE_DIR"; rm -f log.txt played.wav ./*.png
 Xvfb :78 -screen 0 1700x1500x24 > /dev/null 2>&1 & P=$!; sleep 1; openbox > /dev/null 2>&1 & P="$P $!"; "$R" -nosplash -new > reaper.txt 2>&1 & P="$P $!"
 trap 'kill -9 $P; wait 2> /dev/null; rm -rf "$H"' EXIT
 waitfor() { for _ in $(seq 60); do grep -qE "$1|FAIL" log.txt 2> /dev/null && return; sleep .5; done; echo "FAIL waited for: $1" >> log.txt; }
-waitfor ready; sleep 3
+giveup() { echo "FAIL $1"; cat log.txt; tail -20 reaper.txt; import -window root end.png; exit 1; }
+waitfor ready; grep -q ready log.txt || giveup "REAPER did not start"; sleep 3
 for n in 'About REAPER' 'Error opening'; do for w in $(xdotool search --name "$n"); do xdotool windowclose "$w"; done; done; sleep 1
 xdotool windowmove "$(xdotool search --onlyvisible --name 'EVALUATION' | head -1)" 20 20
-F=$(xdotool search --onlyvisible --name 'VST3i: Bedre' | head -1); xdotool windowmove "$F" 20 830; sleep 1; eval "$(xdotool getwindowgeometry --shell "$F" | sed 's/^/W_/')"
+F=$(xdotool search --onlyvisible --name 'VST3i: Bedre' | head -1); [ -n "$F" ] || giveup "no Bedre window"; xdotool windowmove "$F" 20 830; sleep 1; eval "$(xdotool getwindowgeometry --shell "$F" | sed 's/^/W_/')"
 click() { xdotool mousemove $((W_X + $1)) $((W_Y + $2)); sleep .3; xdotool click 1; sleep .7; }
 drag() { local a=$((W_X + $1)) b=$((W_Y + $2)); xdotool mousemove $a $b; sleep .2; xdotool mousedown 1
   for i in $(seq 10); do xdotool mousemove $((a + ($3 - a) * i / 10)) $((b + ($4 - b) * i / 10)); sleep .08; done; sleep .4; xdotool mouseup 1; }
