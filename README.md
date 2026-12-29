@@ -1,41 +1,86 @@
 # Bedre
 
-A drum plugin for lo-fi, indie, sad pop and other things. 12 kits you can mix drum by drum, 137 grooves you drag into your DAW as MIDI, a master effects rack with silly names, Dice, and 8 stereo outputs.
+A drum plugin for lo-fi, indie, sad pop and other things, with grooves you drag into your DAW. *Bedre* is Latvian for "pit".
 
-Free to use, change and share.
+![The Bedre window](docs/window.png)
+
+- **12 kits you can mix drum by drum:** keep the kick from one kit and take the snare from another, so one Bedre is enough. A padlock keeps a drum in place while you change the rest.
+- **137 grooves:** each has intros, verses, choruses, fills, breaks and endings, 4,293 blocks in all. Click a block to hear it, then drag it onto a track as MIDI or audio.
+- **Master effects rack:** Bedre (darker, dirtier, deeper), Too Much (reverb), Smash, Dark, Chop, Dirt, Layer and Alive.
+- **Every drum has its own window:** length, pitch, tone and volume, plus goofier things like Drunk, Stutter, Dive and Backwards.
+- **Dice:** rolls a new mix of kits for you.
+- **8 stereo outputs:** one for each drum if you want to mix them yourself, and one for the reverb.
+- **Your own sounds:** swap any drum for your own samples.
+
+**Listen:** [sad](docs/audio/sad.mp3) · [bedroom pop](docs/audio/bedroom-pop.mp3) · [garage punk](docs/audio/garage-punk.mp3) · [trip-hop, six kits mixed](docs/audio/trip-hop-mixed-kits.mp3)
+
+| Pick a groove | Bend a drum |
+|---|---|
+| ![The groove browser, with filters for style and tempo](docs/grooves.png) | ![The window of one drum, with its sound, mix and goofy settings](docs/drum.png) |
 
 ## Install
 
-Get the installer from the [Releases page](https://github.com/graavis/bedre/releases).
+| | Mac | Windows |
+|---|---|---|
+| Download | [The `.pkg` on the Releases page](../../releases/latest) | [The `Setup.exe` on the Releases page](../../releases/latest) |
+| Format | Audio Unit and VST®3 | VST®3 |
+| Works in | Music apps that load either format, such as Logic Pro, Ableton Live, Cubase and Bitwig Studio | 64-bit music apps that load VST3, such as Cubase, Ableton Live and Reason |
+| Needs | macOS 11 or later, Apple silicon or Intel | 64-bit Windows 10 or 11 |
 
-**Windows** (Cubase, Ableton Live, Reason and other VST3 hosts): run `Bedre 1.0.2 Setup.exe`. Windows warns about it because it isn't signed: press "More info", then "Run anyway". If your DAW doesn't show Bedre, let it rescan its VST3 plugins.
+<img src="docs/vst-compatible-logo.png" alt="VST Compatible" width="110">
 
-**Mac** (Logic Pro, and any VST3 host): open `Bedre 1.0.2.pkg`. macOS blocks it because it isn't signed: go to System Settings, Privacy & Security, and press "Open Anyway".
+The installers are not signed, so your computer will warn you the first time.
 
-## Grooves in 3/4 and 6/8
+- **Mac:** close your music app and open the `.pkg`. If macOS blocks it, go to System Settings > Privacy & Security and choose Open Anyway.
+- **Windows:** close your music app and open the `.exe`. If Windows says it protected your PC, choose More info, then Run anyway.
 
-Bedre shows the time signature next to the tempo when a groove isn't in 4/4, and writes it into the MIDI file. Your DAW may still keep the project's own time signature when you drop the file in. The hits are in the right place either way, but the bar lines aren't until the project is in 3/4 or 6/8 too.
-
-In Cubase, set it in the Signature track. To let dropped files set it, turn off "Ignore Master Track Events on Merge" in Preferences, MIDI, MIDI File. Dropped files can then change the project's tempo track too.
+Bedre is then under instruments, by the maker Bedre. If it doesn't show up, let your music app rescan its plugins.
 
 ## Your own sounds
 
-In Bedre, go to Settings, Open folder. Drop WAV, AIFF or FLAC files into a drum's folder and press Reload. The READ ME in that folder explains file names.
+In Bedre, go to Settings and press Open folder. Drop WAV, AIFF or FLAC files into a drum's folder and press Reload. The READ ME in that folder explains the file names.
 
-## Build it yourself
+## Grooves in 3/4 and 6/8
+
+Most grooves are in 4/4. Sad Waltz, Indie Waltz and Waltz Rock are in 3/4, and Slow Dance and Slow Six are in 6/8.
+
+Your music app may keep the project's own time signature when you drop one in. The hits are in the right place either way, but the bar lines aren't until you set the project to 3/4 or 6/8 too. In Cubase, that is in the Signature track.
+
+Version 1.0.1 labels the two 6/8 grooves as 3/4 in the MIDI file, so set 6/8 by hand there.
+
+## What has been tested
+
+Every version is built and tested on Windows and Mac [by GitHub](../../actions). That includes Bedre's own tests, Apple's `auval` for the Audio Unit, and pluginval on both systems.
+
+The music apps in the table are not part of these tests. If Bedre misbehaves in yours, please [open an issue](../../issues).
+
+## Build
 
 You need CMake 3.22 or newer, a C++20 compiler and an internet connection the first time, since JUCE is downloaded.
 
     cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
     cmake --build build --config Release --target Bedre_All
 
-- `Source/Library`: drum sounds, grooves and saved kits. `Engine`: everything that makes sound. `Processor`: parameters, kits, dragging, saving. `Editor`: the window.
-- `assets/factory.zip`: the drum hits, made by `tools/pack_sounds.py`. `assets/grooves.bin`: the grooves, made by `tools/pack_grooves.py`.
-- Mac installer: `installer/build-mac.sh`. Windows installer: `installer/windows.nsi`.
-- Every push to `main` builds, tests and packages both (`.github/workflows/build.yml`).
-- Tests: configure with `-DBEDRE_TESTS=ON`, build `BedreTest`, run it with a folder for pictures of the window.
+The Mac installer is made by `installer/build-mac.sh`, the Windows one from `installer/windows.nsi`. For the tests, configure with `-DBEDRE_TESTS=ON`, build `BedreTest`, and run it with a folder for its pictures of the window.
 
-## Licences
+## Where things are
 
-- **Code**: [GNU AGPL v3](LICENSE), the open licence of JUCE, which Bedre is built with. If you share a changed version, share its code too.
-- **Sounds and grooves**: see [SOUNDS.md](SOUNDS.md). Music you make with Bedre is yours.
+| Folder | What is in it |
+|---|---|
+| `Source/` | `Library`: drum sounds, grooves and saved kits. `Engine`: everything that makes sound. `Processor`: parameters, kits, dragging, saving. `Editor`: the window |
+| `assets/` | The drum hits, the grooves and the typeface |
+| `installer/` | Mac and Windows installer files, and the full credits |
+| `tests/` | The test program |
+| `tools/` | Scripts that pack the sounds and grooves |
+| `docs/` | Pictures and sound examples for this page |
+
+## Licence
+
+Bedre is free to use, change and share. Music you make with it is yours.
+
+- **Code:** [GNU AGPL v3](LICENSE), the open licence of [JUCE](https://juce.com), which Bedre is built with. If you share a changed version, share its code too.
+- **Sounds and grooves:** they keep their own terms, listed in [SOUNDS.md](SOUNDS.md). Many grooves come from the [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) by Google LLC, and some drums from [Naked Drums](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums) by Wilkinson Audio. Both are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and edited here.
+- **Typeface:** Montserrat, under the [SIL Open Font License](assets/OFL.txt).
+- **The VST Compatible logo** belongs to Steinberg.
+
+VST is a registered trademark of Steinberg Media Technologies GmbH. Bedre is not affiliated with or endorsed by Apple, Steinberg, Microsoft, Google or the makers of the music apps named here.
