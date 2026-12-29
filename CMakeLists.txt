@@ -33,7 +33,7 @@ juce_add_plugin(Bedre
 juce_add_binary_data(BedreData SOURCES assets/factory.zip assets/grooves.bin
   assets/Montserrat-Medium.ttf assets/Montserrat-SemiBold.ttf assets/Montserrat-Bold.ttf)
 
-set(SRC Source/Library.cpp Source/Engine.cpp Source/Processor.cpp Source/Editor.cpp)
+set(SRC Source/Library.cpp Source/Engine.cpp Source/Processor.cpp Source/Updates.cpp Source/Editor.cpp)
 target_sources(Bedre PRIVATE ${SRC})
 set(DEFS JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_REPORT_APP_USAGE=0)
 target_compile_definitions(Bedre PUBLIC ${DEFS})

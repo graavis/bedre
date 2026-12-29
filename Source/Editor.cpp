@@ -146,6 +146,9 @@ public:
         macro->draw = [] (Graphics& g, Slide& s) { const float r = 24 + s.part() * 6; dot (g, 30, 30, r, 0xff000000); g.setColour (Colour (ON)); g.drawEllipse (30 - r, 30 - r, r * 2, r * 2, 1.5f); txt (g, String (juce::roundToInt (s.part() * 100)), 0, 17, 60, 14, 13, bold, ON, Justification::centred); txt (g, "Bedre", 0, 31, 60, 11, 10.5f, semi, ON, Justification::centred); };
         macro->moved = [this] { p.touched(); }; addAndMakeVisible (*macro);
         for (int d = 0; d < numDrums; ++d) hits[d] = p.hitCount (d);
+        get = add ("Download the new version", [] { Updates::openDownload(); }, 0, 0, 10, 24); get->draw = [] (Graphics& g, Btn& b) { pill (g, b.getLocalBounds().toFloat(), ON); txt (g, "Download", 0, 0, (float) b.getWidth(), 24, 12, semi, INK, Justification::centred); };
+        skip = add ("Skip this version", [this] { Updates::skip (p.library->settings); showUpdate(); }, 0, 0, 30, 30); skip->draw = [] (Graphics& g, Btn&) { line (g, { { 11.5f, 11.5f }, { 18.5f, 18.5f } }, 1.6f, GREY); line (g, { { 18.5f, 11.5f }, { 11.5f, 18.5f } }, 1.6f, GREY); };
+        showUpdate();
         refresh();
     }
 
@@ -163,6 +166,13 @@ public:
         }
         for (auto& k : pucks) k->place();
         repaint();
+    }
+    void showUpdate()                                              // the notice takes the place of the hint in the bottom line
+    {
+        const auto v = Updates::offered (p.library->settings); notice = v.isEmpty() ? String() : "Bedre " + v + " is out";
+        const float t = widthOf (notice, 12.5f, semi), d = 24 + widthOf ("Download", 12, semi), w = 16 + t + 12 + d + 4 + 30 + 2; noticeBox = { 600 - w / 2, 563, w, 32 };
+        get->setBounds (juce::Rectangle<float> (noticeBox.getX() + 28 + t, 567, d, 24).toNearestInt()); skip->setBounds (juce::roundToInt (noticeBox.getRight()) - 32, 564, 30, 30);
+        get->setVisible (v.isNotEmpty()); skip->setVisible (v.isNotEmpty()); repaint (0, 560, W, 44);
     }
     void tick()                                                    // lights and the progress bar
     {
@@ -189,6 +199,7 @@ public:
         g.setColour (Colour (OFF)); for (int i = 0; i < numKits; ++i) g.drawLine ({ at (i, 34), at (i, 120) }, 1);
         for (int d = 0; d < numDrums; ++d) { g.setColour (Colour (lit[d] ? ON : 0xff333942)); g.drawEllipse (600 - ringOf[d], 222 - ringOf[d], ringOf[d] * 2, ringOf[d] * 2, 1.2f); }
         for (int s = 0; s < 6; ++s) txt (g, sectionNames[s], partX[s], 416, 120, 20, 14, semi, ON);
+        if (notice.isNotEmpty()) { pill (g, noticeBox, OFF); txt (g, notice, noticeBox.getX() + 16, 563, noticeBox.getWidth(), 32, 12.5f, semi, ON); return; }
         const String hint = "Click a block to hear it. Drag it onto a track in your DAW to use it."; const float w = widthOf (hint, 12, medium), x = 600 - (w + 21) / 2;
         line (g, { { x + 6.5f, 573 }, { x + 6.5f, 580 } }, 1.5f, GREY); line (g, { { x + 3.5f, 577.5f }, { x + 6.5f, 580.5f }, { x + 9.5f, 577.5f } }, 1.5f, GREY); line (g, { { x + 1, 581.5f }, { x + 1, 584 }, { x + 12, 584 }, { x + 12, 581.5f } }, 1.5f, GREY);
         txt (g, hint, x + 21, 570, w + 10, 18, 12, medium, GREY);
@@ -246,6 +257,7 @@ private:
     }
     BedreEditor& e; BedreProcessor& p;
     std::vector<std::unique_ptr<Btn>> buttons; std::vector<std::unique_ptr<Slide>> slides; std::vector<std::unique_ptr<Tile>> tiles; std::vector<std::unique_ptr<Puck>> pucks; std::unique_ptr<Slide> macro;
+    Btn* get = nullptr; Btn* skip = nullptr; String notice; Rect noticeBox;
     int shownFamily = -1; float partX[6] {}; int hits[numDrums] {}; bool lit[numDrums] {}, wasPlaying = false; juce::uint32 litAt[numDrums] {};
 };
 
@@ -374,7 +386,7 @@ private:
     struct Row { String name; std::function<void (Graphics&, float, float)> paint; };
     void buildSettings()
     {
-        size (940, p.multi->get() ? 400 : 300); auto& s = p.library->settings;
+        size (940, p.multi->get() ? 420 : 300); auto& s = p.library->settings;
         const auto redo = [this] { juce::MessageManager::callAsync ([safe = SafePointer<Window> (this)] { if (safe) safe->e.open (Panel::settings); }); };
         struct Col { int x, y; }; Col c { 26, 82 };
         auto labels = std::make_shared<std::vector<std::pair<String, juce::Point<int>>>>();
@@ -419,8 +431,18 @@ private:
         const int sizes[] = { 75, 100, 130 }, z = s.getIntValue ("size", 100);
         pick ("Window size", { "Small", "Normal", "Large" }, z < 90 ? 0 : z > 115 ? 2 : 1, [this] (int i) { const int q[] = { 75, 100, 130 }; e.setZoom (q[i]); }); juce::ignoreUnused (sizes);
         note (U ("Studija, Garāža’s toms and Mauss’s cymbals use Naked Drums by Wilkinson Audio, CC BY 4.0, edited here."));
-        card.draw = [this, labels] (Graphics& g)
+        c = m ? Col { 644, 290 } : Col { 26, 160 }; const Col head = c; c.y += 22;
+        onOff ("Tell me about new versions", [&s] { return Updates::on (s); }, [this, &s, redo] (bool v) { e.updates->setOn (s, v); e.showUpdate(); redo(); });
+        if (const auto v = Updates::available (s); v.isNotEmpty())
         {
+            label ("Bedre " + v + " is out");
+            add ("Download the new version", [] { Updates::openDownload(); }, c.x + 186, c.y + 2, 84, 23)->draw = [] (Graphics& g, Btn&) { pill (g, { 0, 0, 84, 23 }, ON); txt (g, "Download", 0, 0, 84, 23, 12, semi, INK, Justification::centred); };
+            c.y += 27;
+        }
+        note ("Looks at GitHub at most once a day.");
+        card.draw = [this, labels, head] (Graphics& g)
+        {
+            txt (g, "Updates", (float) head.x, (float) head.y - 4, 270, 20, 12.5f, semi, GREY);
             txt (g, "Settings", 26, 20, 200, 20, 15, bold, ON); txt (g, "Bedre " JucePlugin_VersionString, 110, 21, 120, 20, 11.5f, medium, GREY); const char* n[] = { "Outputs", "Grooves and sounds", "Playing and window" }; for (int i = 0; i < 3; ++i) txt (g, n[i], 26 + (float) i * 309, 56, 270, 20, 12.5f, semi, GREY);
             g.setColour (Colour (0xff2e333b)); for (auto& l : *labels) g.fillRect (l.second.x, l.second.y, 270, 1); for (size_t i = 0; i < lines.size(); ++i) g.fillRect (linesX[i], lines[i], 270, 1);
             for (auto& l : *labels) txt (g, l.first, (float) l.second.x, (float) l.second.y, 200, 27, 12.5f, medium, ON);
@@ -442,7 +464,7 @@ BedreEditor::BedreEditor (BedreProcessor& q) : AudioProcessorEditor (q), p (q)
     setLookAndFeel (&look); main = std::make_unique<MainView> (*this); addAndMakeVisible (*main);
     setOpaque (true); setResizable (true, false); getConstrainer()->setFixedAspectRatio ((double) W / H); setResizeLimits (W / 2, H / 2, W * 2, H * 2);
     const int z = juce::jlimit (50, 200, p.library->settings.getIntValue ("size", 100)); setSize (W * z / 100, H * z / 100);
-    startTimerHz (30);
+    updates->look (p.library->settings); startTimerHz (30);
 }
 BedreEditor::~BedreEditor() { stopTimer(); window.reset(); main.reset(); setLookAndFeel (nullptr); }
 void BedreEditor::setZoom (int z) { p.library->settings.setValue ("size", z); setSize (W * z / 100, H * z / 100); }
@@ -457,10 +479,12 @@ void BedreEditor::open (Panel k, int d)
         s.window = std::make_unique<Window> (s, k, s.drum); s.addAndMakeVisible (*s.window); s.resized(); s.window->grabKeyboardFocus();
     });
 }
+void BedreEditor::showUpdate() { main->showUpdate(); }
 void BedreEditor::timerCallback()
 {
     if (const int v = p.version.load(); v != seen) { seen = v; main->refresh(); if (window) window->refresh(); }
     main->tick();
+    if (updates->collect (p.library->settings)) { showUpdate(); if (panel == Panel::settings) open (panel); }
 }
 std::vector<int> BedreEditor::found() const
 {

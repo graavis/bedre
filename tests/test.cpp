@@ -20,7 +20,13 @@ static float peak (const juce::AudioBuffer<float>& b, int ch, int from = 0, int 
 static void pump (int ms) { juce::MessageManager::getInstance()->runDispatchLoopUntil (ms); }
 int main (int argc, char** argv)
 {
-    juce::ScopedJuceInitialiser_GUI gui; const juce::File shots (argc > 1 ? argv[1] : "/tmp/shots"); shots.createDirectory();
+    juce::ScopedJuceInitialiser_GUI gui;
+    if (argc > 1 && juce::String (argv[1]) == "--updates")             // asks the real GitHub; a busy build machine can be told to wait (403 or 429)
+    {
+        Updates u; int status = 0; const auto v = u.ask (status); std::cout << "GitHub said " << status << ", newest version " << (v.isEmpty() ? "none" : v) << std::endl;
+        return (status == 200 && v.isNotEmpty()) || status == 403 || status == 429 ? 0 : 1;
+    }
+    const juce::File shots (argc > 1 ? argv[1] : "/tmp/shots"); shots.createDirectory();
     auto t0 = juce::Time::getMillisecondCounterHiRes(); BedreProcessor p; std::cout << "start-up ms " << juce::Time::getMillisecondCounterHiRes() - t0 << std::endl;
     CHECK (p.library->families.size() == 137);
     for (int k = 0; k < numKits; ++k) for (int s = 0; s < numSlots; ++s) if (p.library->bank()->kits[k][s].empty()) { ++failed; std::cout << "FAIL no sound " << k << " " << s << std::endl; }
@@ -60,9 +66,17 @@ int main (int argc, char** argv)
       p.reloadSounds(); pump (50); CHECK (p.library->replaced == 1 && p.library->bank()->kits[2][sSnare].size() == 1); w.deleteFile(); p.reloadSounds(); pump (50); CHECK (p.library->replaced == 0 && p.library->bank()->kits[2][sSnare].size() == 4); } }
     // speed
     { p.set (p.fx[fxMuch], .4f); p.set (p.fx[fxSmash], .4f); p.startGroove(); t0 = juce::Time::getMillisecondCounterHiRes(); run (p, {}, 20, 100, 128); std::cout << "cpu % of one core " << (juce::Time::getMillisecondCounterHiRes() - t0) / 200 << std::endl; p.stopGroove(); run (p, {}, .1); p.set (p.fx[fxMuch], 0); p.set (p.fx[fxSmash], 0); }
+    // the update notice
+    { auto& s = p.library->settings; for (auto* k : { "latest", "skipped", "updates" }) s.removeValue (k); s.setValue ("lastCheck", juce::String (juce::Time::currentTimeMillis() / 1000));
+      CHECK (Updates::later ("1.0.10", "1.0.9") && Updates::later ("1.1", "1.0.9") && ! Updates::later ("1.0.2", "1.0.2") && ! Updates::later ("1.0.1", "1.0.2") && ! Updates::later ("junk", "1.0.2") && ! Updates::later ("", "1.0.2"));
+      const auto json = [] (const char* tag, const char* state) { return juce::String (R"({"tag_name":")") + tag + R"(","assets":[{"name":"Bedre.Setup.exe","state":")" + state + R"("},{"name":"Bedre.pkg","state":")" + state + R"("}]})"; };
+      CHECK (Updates::versionIn (json ("v9.1.0", "uploaded")) == "9.1.0" && Updates::versionIn (json ("9.1.0", "uploaded")) == "9.1.0"); CHECK (Updates::versionIn (json ("v9.1.0", "starter")).isEmpty() && Updates::versionIn (json ("beta", "uploaded")).isEmpty() && Updates::versionIn ("<html>").isEmpty() && Updates::versionIn ({}).isEmpty());
+      CHECK (Updates::offered (s).isEmpty()); s.setValue ("latest", "9.1.0"); CHECK (Updates::offered (s) == "9.1.0"); Updates::skip (s); CHECK (Updates::offered (s).isEmpty() && Updates::available (s) == "9.1.0"); s.setValue ("latest", "9.2.0"); CHECK (Updates::offered (s) == "9.2.0");
+      s.setValue ("updates", false); CHECK (Updates::available (s).isEmpty()); s.setValue ("updates", true); s.removeValue ("latest"); s.removeValue ("skipped"); }
     // pictures
     p.load ("k2", false); for (size_t i = 0; i < p.library->families.size(); ++i) if (p.library->families[i].name == "Sad") p.family = (int) i; p.section = 1; p.variation = 0;
     { std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor()); auto& e = *dynamic_cast<BedreEditor*> (ed.get()); auto shot = [&] (const char* n) { pump (120); auto f = shots.getChildFile (n); f.deleteFile(); juce::FileOutputStream o (f); juce::PNGImageFormat().writeImageToStream (e.createComponentSnapshot (e.getLocalBounds(), true, 1.5f), o); };
-      shot ("main.png"); e.open (Panel::drum, snare); shot ("drum.png"); e.open (Panel::kits); shot ("kits.png"); e.open (Panel::grooves); shot ("grooves.png"); { const int was = p.family; for (size_t i = 0; i < p.library->families.size(); ++i) if (p.library->families[i].name == "Slow Six") p.family = (int) i; e.query = "/8"; e.open (Panel::grooves); shot ("signatures.png"); p.family = was; e.query = {}; e.open (Panel::grooves); } e.open (Panel::settings); shot ("settings.png"); p.set (p.multi, 1); e.open (Panel::settings); shot ("settings2.png"); p.set (p.multi, 0); e.close(); pump (50); p.setKit (hat, 7); shot ("mix.png"); e.open (Panel::kits); shot ("kits2.png"); }
+      shot ("main.png"); e.open (Panel::drum, snare); shot ("drum.png"); e.open (Panel::kits); shot ("kits.png"); e.open (Panel::grooves); shot ("grooves.png"); { const int was = p.family; for (size_t i = 0; i < p.library->families.size(); ++i) if (p.library->families[i].name == "Slow Six") p.family = (int) i; e.query = "/8"; e.open (Panel::grooves); shot ("signatures.png"); p.family = was; e.query = {}; e.open (Panel::grooves); } e.open (Panel::settings); shot ("settings.png"); p.set (p.multi, 1); e.open (Panel::settings); shot ("settings2.png"); p.set (p.multi, 0); e.close(); pump (50); p.setKit (hat, 7); shot ("mix.png"); e.open (Panel::kits); shot ("kits2.png"); e.close(); pump (50);
+      auto& s = p.library->settings; s.setValue ("latest", "9.1.0"); e.showUpdate(); shot ("update.png"); e.open (Panel::settings); shot ("update-settings.png"); p.set (p.multi, 1); e.open (Panel::settings); shot ("update-settings2.png"); p.set (p.multi, 0); e.close(); pump (50); Updates::skip (s); e.showUpdate(); shot ("update-skipped.png"); s.removeValue ("latest"); s.removeValue ("skipped"); }
     std::cout << (failed ? "FAILED " : "ALL OK ") << failed << std::endl; return failed != 0;
 }

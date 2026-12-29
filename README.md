@@ -36,6 +36,10 @@ The installers are not signed, so your computer will warn you the first time.
 
 Bedre is then under instruments, by the maker Bedre. If it doesn't show up, let your music app rescan its plugins.
 
+## New versions
+
+When a newer Bedre is out, the bottom line of its window says so, with a link to the Releases page. To check, Bedre asks GitHub for the newest version number, at most once a day and only while its window is open. It sends nothing about you or your music, and you can turn it off in Settings.
+
 ## Your own sounds
 
 In Bedre, go to Settings and press Open folder. Drop WAV, AIFF or FLAC files into a drum's folder and press Reload. The READ ME in that folder explains the file names.
@@ -45,8 +49,6 @@ In Bedre, go to Settings and press Open folder. Drop WAV, AIFF or FLAC files int
 Most grooves are in 4/4. Sad Waltz, Indie Waltz and Waltz Rock are in 3/4, and Slow Dance and Slow Six are in 6/8.
 
 Your music app may keep the project's own time signature when you drop one in. The hits are in the right place either way, but the bar lines aren't until you set the project to 3/4 or 6/8 too. In Cubase, that is in the Signature track.
-
-Version 1.0.1 labels the two 6/8 grooves as 3/4 in the MIDI file, so set 6/8 by hand there.
 
 ## What has been tested
 

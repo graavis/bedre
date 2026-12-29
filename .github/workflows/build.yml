@@ -12,6 +12,7 @@ jobs:
       - name: Bedre's own tests
         run: |
           ./build/Release/BedreTest.exe "$(cygpath -w "$PWD/shots")"
+          ./build/Release/BedreTest.exe --updates
       - name: Installer
         run: |
           V=$(sed -n 's/^project(Bedre VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt); mkdir -p dist
@@ -36,6 +37,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: ./installer/build-mac.sh
+      - name: Bedre's own tests
+        run: |
+          cmake -S . -B build-mac -DBEDRE_TESTS=ON
+          cmake --build build-mac --config Release --parallel "$(sysctl -n hw.ncpu)" --target BedreTest
+          T=$(find build-mac -name BedreTest -type f -perm -u+x | head -1); "$T" "$PWD/shots"; "$T" --updates
       - name: Install it, then Apple's and Tracktion's validators
         run: |
           sudo installer -pkg dist/*.pkg -target /
@@ -46,4 +52,4 @@ jobs:
           for f in Components/Bedre.component VST3/Bedre.vst3; do pluginval.app/Contents/MacOS/pluginval --strictness-level 8 --validate "/Library/Audio/Plug-Ins/$f" > logs/pv.txt 2>&1 || { tail -40 logs/pv.txt; exit 1; }; tail -3 logs/pv.txt; done
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: mac, path: "dist/*\nlogs/*" }
+        with: { name: mac, path: "dist/*\nlogs/*\nshots/*" }

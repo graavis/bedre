@@ -1,5 +1,6 @@
 #pragma once
 #include "Processor.h"
+#include "Updates.h"
 
 // Text the way the design was drawn: Montserrat, sizes in pixels, centred on its line.
 enum Weight { medium, semi, bold };
@@ -56,7 +57,9 @@ public:
     void close() { open (Panel::none); }
     void setZoom (int percent);
     MainView& view() { return *main; }
+    void showUpdate();
     BedreProcessor& p;
+    juce::SharedResourcePointer<Updates> updates;
     // where the grooves window was left
     juce::String query; int style = -1, tempo = 0;
     std::vector<int> found() const;
