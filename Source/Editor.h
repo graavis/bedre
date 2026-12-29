@@ -5,6 +5,7 @@
 // Text the way the design was drawn: Montserrat, sizes in pixels, centred on its line.
 enum Weight { medium, semi, bold };
 juce::Font font (float px, Weight);
+juce::String dragName (const juce::File&);                              // how a dragged file is named to the DAW
 void txt (juce::Graphics&, const juce::String&, float x, float y, float w, float lineHeight, float px, Weight, juce::uint32 colour, juce::Justification = juce::Justification::left);
 
 struct Btn : juce::Button

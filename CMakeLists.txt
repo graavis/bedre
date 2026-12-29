@@ -22,11 +22,19 @@ else()
   set(FORMATS VST3 Standalone)
 endif()
 
+if(UNIX AND NOT APPLE)
+  set(NEEDS_CURL TRUE) # the update notice needs https; libcurl is looked for when used, so a computer without it still loads Bedre
+  set(CURL_DEF JUCE_LOAD_CURL_SYMBOLS_LAZILY=1)
+else()
+  set(NEEDS_CURL FALSE)
+  set(CURL_DEF JUCE_USE_CURL=0)
+endif()
+
 juce_add_plugin(Bedre
   COMPANY_NAME "Bedre" BUNDLE_ID "lv.bedre.drums"
   PLUGIN_MANUFACTURER_CODE Bdre PLUGIN_CODE Bed1
   FORMATS ${FORMATS} PRODUCT_NAME "Bedre"
-  IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE NEEDS_MIDI_OUTPUT FALSE
+  IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE NEEDS_MIDI_OUTPUT FALSE NEEDS_CURL ${NEEDS_CURL}
   VST3_CATEGORIES Instrument Drum AU_MAIN_TYPE kAudioUnitType_MusicDevice
   COPY_PLUGIN_AFTER_BUILD FALSE)
 
@@ -35,12 +43,18 @@ juce_add_binary_data(BedreData SOURCES assets/factory.zip assets/grooves.bin
 
 set(SRC Source/Library.cpp Source/Engine.cpp Source/Processor.cpp Source/Updates.cpp Source/Editor.cpp)
 target_sources(Bedre PRIVATE ${SRC})
-set(DEFS JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_REPORT_APP_USAGE=0)
+set(DEFS JUCE_WEB_BROWSER=0 ${CURL_DEF} JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_REPORT_APP_USAGE=0)
 target_compile_definitions(Bedre PUBLIC ${DEFS})
 set(LIBS BedreData juce::juce_audio_utils juce::juce_dsp)
 target_link_libraries(Bedre PRIVATE ${LIBS} PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
 if(MSVC)
   target_compile_options(Bedre PUBLIC /utf-8)
+endif()
+
+if(UNIX AND NOT APPLE)
+  # the C++ library goes inside and only the VST3 functions are visible, so Bedre runs on many systems and can't clash with the DAW
+  file(WRITE "${CMAKE_BINARY_DIR}/exports" "{ global: ModuleEntry; ModuleExit; GetPluginFactory; local: *; };\n")
+  target_link_options(Bedre_VST3 PRIVATE -static-libstdc++ -static-libgcc "-Wl,--version-script=${CMAKE_BINARY_DIR}/exports" -Wl,-z,defs -Wl,--as-needed)
 endif()
 
 option(BEDRE_TESTS "Build the test program" OFF)

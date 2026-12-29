@@ -20,19 +20,20 @@ A drum plugin for lo-fi, indie, sad pop and other things, with grooves you drag 
 
 ## Install
 
-| | Mac | Windows |
-|---|---|---|
-| Download | [The `.pkg` on the Releases page](../../releases/latest) | [The `Setup.exe` on the Releases page](../../releases/latest) |
-| Format | Audio Unit and VST®3 | VST®3 |
-| Works in | Music apps that load either format, such as Logic Pro, Ableton Live, Cubase and Bitwig Studio | 64-bit music apps that load VST3, such as Cubase, Ableton Live and Reason |
-| Needs | macOS 11 or later, Apple silicon or Intel | 64-bit Windows 10 or 11 |
+| | Mac | Windows | Linux |
+|---|---|---|---|
+| Download | [The `.pkg` on the Releases page](../../releases/latest) | [The `Setup.exe` on the Releases page](../../releases/latest) | [The `Linux.tar.gz` on the Releases page](../../releases/latest) |
+| Format | Audio Unit and VST®3 | VST®3 | VST®3 |
+| Works in | Music apps that load either format, such as Logic Pro, Ableton Live, Cubase and Bitwig Studio | 64-bit music apps that load VST3, such as Cubase, Ableton Live and Reason | 64-bit music apps that load VST3, such as REAPER, Bitwig Studio and Ardour |
+| Needs | macOS 11 or later, Apple silicon or Intel | 64-bit Windows 10 or 11 | A 64-bit Intel or AMD computer and glibc 2.35 or later, such as Ubuntu 22.04, Debian 12 or Fedora 36 |
 
 <img src="docs/vst-compatible-logo.png" alt="VST Compatible" width="110">
 
-The installers are not signed, so your computer will warn you the first time.
+The Mac and Windows installers are not signed, so your computer will warn you the first time.
 
 - **Mac:** close your music app and open the `.pkg`. If macOS blocks it, go to System Settings > Privacy & Security and choose Open Anyway.
 - **Windows:** close your music app and open the `.exe`. If Windows says it protected your PC, choose More info, then Run anyway.
+- **Linux:** close your music app and unpack the download. In a terminal in that folder, run `./install.sh`. It puts Bedre in `~/.vst3` and needs no administrator rights. `./install.sh remove` takes it out again.
 
 Bedre is then under instruments, by the maker Bedre. If it doesn't show up, let your music app rescan its plugins.
 
@@ -52,9 +53,9 @@ Your music app may keep the project's own time signature when you drop one in. T
 
 ## What has been tested
 
-Every version is built and tested on Windows and Mac [by GitHub](../../actions). That includes Bedre's own tests, Apple's `auval` for the Audio Unit, and pluginval on both systems.
+Every version is built and tested on Windows, Mac and Linux [by GitHub](../../actions). That includes Bedre's own tests, Apple's `auval` for the Audio Unit, and pluginval on all three systems.
 
-The music apps in the table are not part of these tests. If Bedre misbehaves in yours, please [open an issue](../../issues).
+On Linux, GitHub also drags grooves into REAPER. The other music apps in the table are not part of these tests. If Bedre misbehaves in yours, please [open an issue](../../issues).
 
 ## Build
 
@@ -63,7 +64,7 @@ You need CMake 3.22 or newer, a C++20 compiler and an internet connection the fi
     cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
     cmake --build build --config Release --target Bedre_All
 
-The Mac installer is made by `installer/build-mac.sh`, the Windows one from `installer/windows.nsi`. For the tests, configure with `-DBEDRE_TESTS=ON`, build `BedreTest`, and run it with a folder for its pictures of the window.
+The Mac installer is made by `installer/build-mac.sh`, the Windows one from `installer/windows.nsi`, and the Linux download by `installer/build-linux.sh`, which lists the packages it needs. For the tests, configure with `-DBEDRE_TESTS=ON`, build `BedreTest`, and run it with a folder for its pictures of the window.
 
 ## Where things are
 
@@ -71,7 +72,7 @@ The Mac installer is made by `installer/build-mac.sh`, the Windows one from `ins
 |---|---|
 | `Source/` | `Library`: drum sounds, grooves and saved kits. `Engine`: everything that makes sound. `Processor`: parameters, kits, dragging, saving. `Editor`: the window |
 | `assets/` | The drum hits, the grooves and the typeface |
-| `installer/` | Mac and Windows installer files, and the full credits |
+| `installer/` | Mac, Windows and Linux installer files, and the full credits |
 | `tests/` | The test program |
 | `tools/` | Scripts that pack the sounds and grooves |
 | `docs/` | Pictures and sound examples for this page |

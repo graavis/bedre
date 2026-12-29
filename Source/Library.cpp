@@ -67,6 +67,9 @@ static juce::PropertiesFile::Options options()
 {
     juce::PropertiesFile::Options o;
     o.applicationName = "Bedre"; o.filenameSuffix = "settings"; o.folderName = "Bedre"; o.osxLibrarySubFolder = "Application Support";
+   #if JUCE_LINUX
+    o.folderName = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("Bedre").getFullPathName(); // ~/.config/Bedre, not a folder in plain sight
+   #endif
     o.millisecondsBeforeSaving = 500;
     return o;
 }

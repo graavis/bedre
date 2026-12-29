@@ -53,3 +53,44 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: mac, path: "dist/*\nlogs/*\nshots/*" }
+  linux:
+    runs-on: ubuntu-22.04 # the oldest system it should run on
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build pkg-config libasound2-dev libcurl4-openssl-dev libfontconfig1-dev libfreetype-dev libx11-dev libxcursor-dev libxext-dev libxi-dev libxinerama-dev libxrandr-dev libxrender-dev xvfb > /dev/null
+      - run: CMAKE_ARGS=-DBEDRE_TESTS=ON TARGETS=BedreTest ./installer/build-linux.sh
+      - name: Bedre's own tests
+        run: |
+          xvfb-run -a build-linux/BedreTest "$PWD/shots"
+          xvfb-run -a build-linux/BedreTest --updates || echo "::warning::no release with a Linux download yet, or GitHub did not answer"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: linux, path: "dist/*\nshots/*" }
+  linux-install:
+    needs: linux
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-22.04, ubuntu-24.04] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: linux }
+      - name: Install it twice, validate the installed plugin, remove it
+        run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb libasound2-dev > /dev/null
+          tar -xf dist/*Linux.tar.gz; Bedre-*-Linux/install.sh; touch ~/.vst3/Bedre.vst3/old; Bedre-*-Linux/install.sh; test ! -e ~/.vst3/Bedre.vst3/old
+          curl -sfLo pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Linux.zip; unzip -q pv.zip
+          xvfb-run -a ./pluginval --strictness-level 10 --validate ~/.vst3/Bedre.vst3 > pv.txt 2>&1 || { tail -40 pv.txt; exit 1; }; tail -3 pv.txt
+      - name: Drag grooves into REAPER
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get install -y -qq openbox xdotool imagemagick libgtk-3-0 python3-numpy > /dev/null
+          p=$(curl -sfL https://www.reaper.fm/download.php | grep -oE 'files/[0-9.x]+/reaper[0-9]+_linux_x86_64\.tar\.xz' | head -1); curl -sfLo reaper.tar.xz "https://www.reaper.fm/$p"; tar -xf reaper.tar.xz
+          tests/reaper.sh reaper_linux_x86_64/REAPER reaper-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "linux-reaper-${{ matrix.os }}", path: reaper-results }
+      - name: Remove it
+        run: |
+          Bedre-*-Linux/install.sh remove; test ! -e ~/.vst3/Bedre.vst3

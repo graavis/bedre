@@ -1,16 +1,18 @@
 name: Release
 # Takes the installers from a finished Build run and puts them, with the zips, on the Releases page.
-on: { workflow_dispatch: { inputs: { run: { description: "Number of the Build run", required: true }, version: { description: "For example 1.0.0", required: true } } } }
+on: { workflow_dispatch: { inputs: { run: { description: "Number of the Build run", required: true }, version: { description: "For example 1.0.0", required: true }, only: { description: "linux: add just the Linux download to a version that is already out", default: "all" } } } }
 permissions: { contents: write, actions: read }
 jobs:
   release:
     runs-on: ubuntu-latest
-    env: { GH_TOKEN: "${{ github.token }}", RUN: "${{ inputs.run }}", V: "${{ inputs.version }}", GH_REPO: "${{ github.repository }}" }
+    env: { GH_TOKEN: "${{ github.token }}", RUN: "${{ inputs.run }}", V: "${{ inputs.version }}", ONLY: "${{ inputs.only }}", GH_REPO: "${{ github.repository }}" }
     steps:
       - uses: actions/checkout@v4
       - run: |
           gh run download "$RUN" --dir in; find in -type f; mkdir out
+          if [ "$ONLY" = linux ]; then test -e "in/linux/dist/Bedre $V Linux.tar.gz"; gh release upload "v$V" in/linux/dist/*.tar.gz; exit; fi
           for s in mac win; do d=in/$([ $s = mac ] && echo mac || echo windows); [ -d "$d/dist" ] || continue; mkdir -p "z/$s"; cp "$d"/dist/* installer/CREDITS.txt "z/$s/"; cp "$d"/dist/* out/; (cd z/$s && zip -qr "../../out/bedre-v${V%%.*}-$s.zip" .); done
+          if [ -d in/linux/dist ]; then cp in/linux/dist/*.tar.gz out/; fi
           (cd in && zip -qr ../out/test-results.zip . -x '*/dist/*')
           gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" --title "Bedre $V" --notes "Installers and backup zips."
           gh release upload "v$V" out/* --clobber
