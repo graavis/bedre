@@ -61,6 +61,9 @@ int main (int argc, char** argv)
       p.family = 0; p.section = 1; p.variation = 0; p.startGroove(); auto b = run (p, {}, 6); CHECK (p.isPlaying() && peak (b, 0) > .1f); std::cout << "groove peak " << db (peak (b, 0)) << std::endl; p.stopGroove(); run (p, {}, .1); CHECK (! p.isPlaying());
       auto f = p.writeBlock (1, 0); CHECK (f.hasFileExtension ("mid") && f.getSize() > 50); std::cout << f.getFullPathName() << std::endl;
       p.library->settings.setValue ("drag", "audio"); t0 = juce::Time::getMillisecondCounterHiRes(); f = p.writeBlock (1, 0); std::cout << f.getFileName() << " " << f.getSize() << " bytes, ms " << juce::Time::getMillisecondCounterHiRes() - t0 << std::endl; CHECK (f.getSize() > 1000000); p.library->settings.setValue ("drag", "midi"); p.setPlayHead (nullptr); }
+   #if JUCE_LINUX
+    CHECK (dragName (juce::File (juce::String::fromUTF8 ("/tmp/Bedre/Bedre Guļa+1.mid"))) == "file:///tmp/Bedre/Bedre%20Gu%C4%BCa%2B1.mid");
+   #endif
     // your own sounds
     { auto dir = Library::soundsFolder().getChildFile (kitName (2)).getChildFile ("Snare"); if (! dir.getChildFile ("x.wav").exists()) { dir.createDirectory(); auto w = dir.getChildFile ("x.wav"); { juce::AudioBuffer<float> b (1, 4410); for (int i = 0; i < 4410; ++i) b.setSample (0, i, .5f * std::sin (i * .1f)); std::unique_ptr<juce::OutputStream> os = w.createOutputStream(); auto wr = juce::WavAudioFormat().createWriterFor (os, juce::AudioFormatWriterOptions{}.withSampleRate (44100).withNumChannels (1).withBitsPerSample (16)); wr->writeFromAudioSampleBuffer (b, 0, 4410); }
       p.reloadSounds(); pump (50); CHECK (p.library->replaced == 1 && p.library->bank()->kits[2][sSnare].size() == 1); w.deleteFile(); p.reloadSounds(); pump (50); CHECK (p.library->replaced == 0 && p.library->bank()->kits[2][sSnare].size() == 4); } }
@@ -69,7 +72,7 @@ int main (int argc, char** argv)
     // the update notice
     { auto& s = p.library->settings; for (auto* k : { "latest", "skipped", "updates" }) s.removeValue (k); s.setValue ("lastCheck", juce::String (juce::Time::currentTimeMillis() / 1000));
       CHECK (Updates::later ("1.0.10", "1.0.9") && Updates::later ("1.1", "1.0.9") && ! Updates::later ("1.0.2", "1.0.2") && ! Updates::later ("1.0.1", "1.0.2") && ! Updates::later ("junk", "1.0.2") && ! Updates::later ("", "1.0.2"));
-      const auto json = [] (const char* tag, const char* state) { return juce::String (R"({"tag_name":")") + tag + R"(","assets":[{"name":"Bedre.Setup.exe","state":")" + state + R"("},{"name":"Bedre.pkg","state":")" + state + R"("}]})"; };
+      const auto json = [] (const char* tag, const char* state) { return juce::String (R"({"tag_name":")") + tag + R"(","assets":[{"name":"Bedre.Setup.exe","state":")" + state + R"("},{"name":"Bedre.pkg","state":")" + state + R"("},{"name":"Bedre.1.0.2.Linux.tar.gz","state":")" + state + R"("}]})"; };
       CHECK (Updates::versionIn (json ("v9.1.0", "uploaded")) == "9.1.0" && Updates::versionIn (json ("9.1.0", "uploaded")) == "9.1.0"); CHECK (Updates::versionIn (json ("v9.1.0", "starter")).isEmpty() && Updates::versionIn (json ("beta", "uploaded")).isEmpty() && Updates::versionIn ("<html>").isEmpty() && Updates::versionIn ({}).isEmpty());
       CHECK (Updates::offered (s).isEmpty()); s.setValue ("latest", "9.1.0"); CHECK (Updates::offered (s) == "9.1.0"); Updates::skip (s); CHECK (Updates::offered (s).isEmpty() && Updates::available (s) == "9.1.0"); s.setValue ("latest", "9.2.0"); CHECK (Updates::offered (s) == "9.2.0");
       s.setValue ("updates", false); CHECK (Updates::available (s).isEmpty()); s.setValue ("updates", true); s.removeValue ("latest"); s.removeValue ("skipped"); }

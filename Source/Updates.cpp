@@ -19,6 +19,8 @@ String Updates::versionIn (const String& json)
 {
    #if JUCE_WINDOWS
     const String installer = ".exe";
+   #elif JUCE_LINUX
+    const String installer = "Linux.tar.gz";
    #else
     const String installer = ".pkg";
    #endif

@@ -10,6 +10,16 @@ static const float ringOf[numDrums] = { 40, 85, 115, 55, 100, 70 }, rowOf[numDru
 struct Tempo { const char* name; int lo, hi; };
 static const Tempo tempos[] = { { "Any tempo", 0, 999 }, { "Under 90", 0, 89 }, { "90 to 119", 90, 119 }, { "120 to 149", 120, 149 }, { "150 and up", 150, 999 } };
 
+String dragName (const juce::File& f)
+{
+   #if JUCE_LINUX                                                       // DAWs here want an address, where a space or a letter like ļ is written as %20 or %C4%BC
+    String r ("file://"); const auto path = f.getFullPathName();
+    for (auto* c = path.toRawUTF8(); *c != 0; ++c) { const auto b = (juce::uint8) *c; if (b < 128 && (juce::CharacterFunctions::isLetterOrDigit (*c) || String ("/-_.~").containsChar (*c))) r << String::charToString (*c); else r << "%" << String::toHexString ((int) b).paddedLeft ('0', 2).toUpperCase(); }
+    return r;
+   #else
+    return f.getFullPathName();
+   #endif
+}
 juce::Font font (float px, Weight w)
 {
     struct Faces { juce::Typeface::Ptr f[3] { juce::Typeface::createSystemTypefaceFor (BinaryData::MontserratMedium_ttf, BinaryData::MontserratMedium_ttfSize),
@@ -88,7 +98,7 @@ struct Tile : Btn
         if (dragged || m.getDistanceFromDragStart() < 6) return;
         dragged = true; setState (buttonNormal);
         const auto f = e.p.writeBlock (section, variation);
-        if (f.existsAsFile()) juce::DragAndDropContainer::performExternalDragDropOfFiles ({ f.getFullPathName() }, false, this);
+        if (f.existsAsFile()) juce::DragAndDropContainer::performExternalDragDropOfFiles ({ dragName (f) }, false, this);
     }
     void mouseUp (const juce::MouseEvent& m) override { if (! dragged) Btn::mouseUp (m); else setState (buttonNormal); }
     void paintButton (Graphics& g, bool, bool) override
