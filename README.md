@@ -56,7 +56,7 @@ The names are silly. The small print under each one says what it does.
 | Knob | What it does |
 |---|---|
 | **Bedre** | Darker, dirtier, deeper. The big one in the middle. [Hear it go from 0 to 100](docs/audio/knob-bedre.mp3) |
-| **Too Much** | Reverb. Named after what I always use. [Hear it go from 0 to 100](docs/audio/knob-too-much.mp3) |
+| **Too Much** | Reverb. Named after a file of mine called "just a kick with too much reverb". [Hear it go from 0 to 100](docs/audio/knob-too-much.mp3) |
 | **Smash** | Compression |
 | **Dark** | Cuts the highs |
 | **Chop** | Shortens the tails |
@@ -78,7 +78,7 @@ So yes, a robot was involved. But this was meant to be as little slop as possibl
 
 - **The sounds** started from measuring drums in my own songs and favourites. I went through them by ear, and kicks and snares got sent back more than once.
 - **The window** went through a pile of designs before this one. The circle in the middle is a pit seen from above.
-- **The boring parts** got done too. It is tested on real machines every time the code changes, it has an uninstaller, and everyone whose drums are in here is credited.
+- **The boring parts** got done too. Mac, Windows and Linux versions are tested every time the code changes, it has an uninstaller, and everyone whose drums are in here is credited.
 
 If you can actually code, the [source](Source) is right there. Please be gentle. If you can actually drum, I'm sorry.
 
