@@ -18,6 +18,7 @@ else
   all() { find ~/.vst3/ /usr/lib/vst3/ /usr/local/lib/vst3/ -name '?*.vst3' -prune -print 2>/dev/null | while read -r f; do grep -qs BdreBed1 "$f"/Contents/*/*.so && echo "$f"; done | sort; }
 fi
 setup "$old"; ok $? "the old version installs"
+if [ "$(uname)" = Darwin ]; then killall -9 AudioComponentRegistrar 2> /dev/null; for _ in $(seq 20); do auval -a 2> /dev/null | grep -q 'aumu Bed1 Bdre' && break; sleep 2; done; auval -a 2> /dev/null | grep Bdre; fi # macOS needs a moment to notice a new Audio Unit
 for k in $kinds; do "$host" save "$sys/$k" "$T/${k##*.}"; ok $? "a song saved with the old $k"; done
 [ -z "$reaper" ] || { "$here/reaper-song.sh" "$reaper" "$T/song" save; ok $? "a REAPER song saved with the old version"; }
 # old copies in other places, under other names, and things that must stay
@@ -31,6 +32,10 @@ echo "before:"; all
 setup "$new"; ok $? "the new version installs over it"
 echo "after:"; all; [ "$(all)" = "$only" ]; ok $? "only the new one is left"
 for k in $kinds; do "$host" open "$sys/$k" "$T/${k##*.}"; ok $? "the old song opens in the new $k"; [ -e "$mine/$(dirname "$k")/Another.${k##*.}" ]; ok $? "another plugin is untouched"; done
+if [ "$(uname)" = Darwin ]; then
+  [ "$(/usr/libexec/PlistBuddy -c 'Print :AudioComponents:0:name' "$sys/Components/Bedre.component/Contents/Info.plist")" = "internetadraugi: Bedre" ]; ok $? "the maker name is right in the Audio Unit"
+  auval -a 2> /dev/null | grep Bdre; auval -a 2> /dev/null | grep -q 'aumu Bed1 Bdre.*internetadraugi: Bedre'; ok $? "and macOS lists it under that name"
+fi
 V=$(find "$sys/" -path '*Bedre.vst3' -prune -print | head -1); "$host" names "$V" internetadraugi; ok $? "the maker name is right everywhere in the VST3"
 [ -z "$reaper" ] || { "$here/reaper-song.sh" "$reaper" "$T/song" open; ok $? "the old REAPER song opens"; }
 [ "$(cat "$presets/internetadraugi/Bedre/Mine/loud.preset" "$presets/internetadraugi/Bedre/same.preset" "$presets/Bedre/Bedre/Mine/loud.preset" "$settings/keep.txt" ~/Music/Bedre/Sounds/keep.txt | tr '\n' ' ')" = "one newer one mine mine " ]; ok $? "presets, settings and sounds are still there"
