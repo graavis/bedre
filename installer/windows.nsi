@@ -56,10 +56,17 @@ Function IsBedre
     ${EndIf}
     System::Free $3
     ${If} $5 == "Bedre"
-      nsExec::Exec '"$SYSDIR\findstr.exe" /m /c:"BdreBed1" "$0"'
-      Pop $4
-      ${If} $4 == 0
-        StrCpy $1 1
+      ; findstr can't open a path with letters such as ā, so it reads a copy with a plain name
+      InitPluginsDir
+      SetOutPath "$PLUGINSDIR"
+      System::Call 'kernel32::CopyFileW(w r0, w "$PLUGINSDIR\look", i 0) i .r4'
+      ${If} $4 <> 0
+        nsExec::Exec '"$SYSDIR\findstr.exe" /m /c:"BdreBed1" look'
+        Pop $4
+        ${If} $4 == 0
+          StrCpy $1 1
+        ${EndIf}
+        Delete "$PLUGINSDIR\look"
       ${EndIf}
     ${EndIf}
   ${EndIf}
