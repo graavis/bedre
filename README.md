@@ -1,22 +1,86 @@
+<div align="center">
+
 # Bedre
 
-A drum plugin for lo-fi, indie, sad pop and other things, with grooves you drag into your DAW. *Bedre* is Latvian for "pit".
+**A drum plugin for lo-fi, indie, sad pop and other garbage.**
 
-![The Bedre window](docs/window.png)
+*Bedre* is Latvian for "pit". You go in for one snare and come out three hours later.
 
-- **12 kits you can mix drum by drum:** keep the kick from one kit and take the snare from another, so one Bedre is enough. A padlock keeps a drum in place while you change the rest.
-- **137 grooves:** each has intros, verses, choruses, fills, breaks and endings, 4,293 blocks in all. Click a block to hear it, then drag it onto a track as MIDI or audio.
-- **Master effects rack:** Bedre (darker, dirtier, deeper), Too Much (reverb), Smash, Dark, Chop, Dirt, Layer and Alive.
-- **Every drum has its own window:** length, pitch, tone and volume, plus goofier things like Drunk, Stutter, Dive and Backwards.
-- **Dice:** rolls a new mix of kits for you.
-- **8 stereo outputs:** one for each drum if you want to mix them yourself, and one for the reverb.
-- **Your own sounds:** swap any drum for your own samples.
+![Bedre playing a groove while its drums are swapped between kits](docs/bedre.gif)
 
-**Listen:** [sad](docs/audio/sad.mp3) · [bedroom pop](docs/audio/bedroom-pop.mp3) · [garage punk](docs/audio/garage-punk.mp3) · [trip-hop, six kits mixed](docs/audio/trip-hop-mixed-kits.mp3)
+[**Download**](#install) · [**Hear the kits**](#the-kits) · [**Turn the knobs**](#the-knobs) · [**Who let this happen**](#who-let-this-happen)
 
-| Pick a groove | Bend a drum |
+</div>
+
+## Why
+
+I'm Dāvis. I write sad songs and I'm bad at writing drums. I also kept finding drum kits I loved, except for the snare, so I'd load the same plugin twice to get one decent beat.
+
+Bedre fixes both. Every drum can come from a different kit, and the beats are already written. You drag them into your song and take the credit.
+
+## The kits
+
+There are twelve. Use them whole, or take the kick from one and the snare from another. Every link below is Bedre itself playing one of its own grooves. GitHub will make you press play on a separate page, sorry.
+
+| Kit | In English | What you get | |
+|---|---|---|---|
+| **Mauss** | no comment | Boxy, steady, lo-fi. Sounds like a drum machine with a cold. | [Listen](docs/audio/kit-mauss.mp3) |
+| **Guļamistaba** | Bedroom | Bone-dry bedroom pop. The neighbours are asleep. | [Listen](docs/audio/kit-gulamistaba.mp3) |
+| **Skumji** | Sadly | One dry snare, slow and sorry for itself. The kit Bedre opens with, obviously. | [Listen](docs/audio/kit-skumji.mp3) |
+| **Garāža** | Garage | Punk kick, bright snare, no car. | [Listen](docs/audio/kit-garaza.mp3) |
+| **Demo** | Demo | Dark, with a punchy synth kick. For the demo that stays better than the final version. | [Listen](docs/audio/kit-demo.mp3) |
+| **Ļoti sūdīgs** | Very shitty | A long 808 and clicky taps. The name is a compliment. | [Listen](docs/audio/kit-loti-sudigs.mp3) |
+| **Rūsa** | Rust | A huge Polish kit from the 1980s. | [Listen](docs/audio/kit-rusa.mp3) |
+| **Slotiņas** | Little brooms | Played with brushes, for when you own a turtleneck. | [Listen](docs/audio/kit-slotinas.mp3) |
+| **Plate** | Vinyl record | Old, one-mic 70s feel. | [Listen](docs/audio/kit-plate.mp3) |
+| **Pagrabs** | Basement | A live jazz club. Mind your head. | [Listen](docs/audio/kit-pagrabs.mp3) |
+| **Traks** | Crazy | Every drum is a snare. Yes, the kick too. | [Listen](docs/audio/kit-traks.mp3) |
+| **Studija** | Studio | Clean modern rock, for people who have their life together. | [Listen](docs/audio/kit-studija.mp3) |
+
+**Can't decide? Press Dice.** It picks a random kit for every drum. Put a padlock on the ones you like and roll again. [Here are nine mixes in 22 seconds](docs/audio/dice.mp3).
+
+## The grooves
+
+![The groove browser, with filters for style and tempo](docs/grooves.png)
+
+137 of them, each with intros, verses, choruses, fills, breaks and endings. That makes 4,293 blocks. Click one to hear it, then drag it onto a track as MIDI or audio. There were more, but I asked for the duplicates to go so you wouldn't have to scroll past fifty waltzes. Three waltzes survived.
+
+96 of the 137 come from real drummers playing real drums, which is why they sound like someone is in the room. The rest were written for Bedre.
+
+A few of them as little songs: [sad](docs/audio/sad.mp3) · [bedroom pop](docs/audio/bedroom-pop.mp3) · [garage punk](docs/audio/garage-punk.mp3) · [trip-hop, six kits mixed](docs/audio/trip-hop-mixed-kits.mp3)
+
+## The knobs
+
+The names are silly. The small print under each one says what it does.
+
+| Knob | What it does |
 |---|---|
-| ![The groove browser, with filters for style and tempo](docs/grooves.png) | ![The window of one drum, with its sound, mix and goofy settings](docs/drum.png) |
+| **Bedre** | Darker, dirtier, deeper. The big one in the middle. [Hear it go from 0 to 100](docs/audio/knob-bedre.mp3) |
+| **Too Much** | Reverb. Named after what I always use. [Hear it go from 0 to 100](docs/audio/knob-too-much.mp3) |
+| **Smash** | Compression |
+| **Dark** | Cuts the highs |
+| **Chop** | Shortens the tails |
+| **Dirt** | Hiss and noise, free of charge |
+| **Layer** | Extra texture on top |
+| **Alive** | Human timing, for a computer |
+
+Every drum also has its own window. The left and middle parts are sensible: length, pitch, tone, volume, pan. The right part is called Goofy, and has Drunk (random pitch), Stutter, Dive, Crunch and Backwards. [This is what a drunk kit sounds like](docs/audio/knob-drunk.mp3).
+
+![The window of one drum, with its sound, mix and goofy settings](docs/drum.png)
+
+**For grown-ups:** there are 8 stereo outputs, so every drum can have its own channel and the reverb gets one too. You can save your own kits, and swap any drum for [your own samples](#your-own-sounds).
+
+## Who let this happen
+
+I know nothing about coding, and barely anything about vibe-coding. Claude, an AI, wrote the code. I said things like "smaller", "way too much reverb" and "this snare sounds like shit" until it stopped being true.
+
+So yes, a robot was involved. But this was meant to be as little slop as possible, and genuine thought was attempted:
+
+- **The sounds** started from measuring drums in my own songs and favourites. I went through them by ear, and kicks and snares got sent back more than once.
+- **The window** went through a pile of designs before this one. The circle in the middle is a pit seen from above.
+- **The boring parts** got done too. It is tested on real machines every time the code changes, it has an uninstaller, and everyone whose drums are in here is credited.
+
+If you can actually code, the [source](Source) is right there. Please be gentle. If you can actually drum, I'm sorry.
 
 ## Install
 
@@ -29,7 +93,7 @@ A drum plugin for lo-fi, indie, sad pop and other things, with grooves you drag 
 
 <img src="docs/vst-compatible-logo.png" alt="VST Compatible" width="110">
 
-The Mac and Windows installers are not signed, so your computer will warn you the first time.
+The Mac and Windows installers are not signed, because the certificates cost money and this plugin is free. Your computer will warn you the first time, as if it had heard the kits.
 
 - **Mac:** close your music app and open the `.pkg`. If macOS blocks it, go to System Settings > Privacy & Security and choose Open Anyway.
 - **Windows:** close your music app and open the `.exe`. If Windows says it protected your PC, choose More info, then Run anyway.
@@ -60,6 +124,8 @@ Every version is built and tested on Windows, Mac and Linux [by GitHub](../../ac
 On Linux, GitHub also drags grooves into REAPER. The other music apps in the table are not part of these tests. If Bedre misbehaves in yours, please [open an issue](../../issues).
 
 ## Build
+
+For people who know what these words mean.
 
 You need CMake 3.22 or newer, a C++20 compiler and an internet connection the first time, since JUCE is downloaded.
 
