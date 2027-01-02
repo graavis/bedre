@@ -1,0 +1,17 @@
+#!/bin/bash
+# Runs after a part of Bedre is installed: removes older copies of that same part from every folder a music app looks in.
+# Bedre is known by its bundle ID, not its file name. Settings, presets and sounds are never touched.
+new="@NEW@"; kind="${new##*.}"
+look() {
+  [ -d "$1" ] || return 0
+  find "$1/" -maxdepth 5 -name "*.$kind" -prune -print0 2>/dev/null | while IFS= read -r -d '' old; do
+    [ ! "$old" -ef "$new" ] || { [ -L "$old" ] && [ "${old//\/\///}" != "$new" ]; } || continue
+    [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$old/Contents/Info.plist" 2>/dev/null)" = lv.bedre.drums ] || continue
+    rm -rf "$old" && echo "Removed an older copy: $old"
+  done
+}
+places() { case $kind in component) look "$1/Library/Audio/Plug-Ins/Components";; vst3) look "$1/Library/Audio/Plug-Ins/VST3";; app) look "$1/Applications";; esac; }
+places ""
+{ printf '%s\n' /Users/*; dscl . -list /Users NFSHomeDirectory | sed 's/^[^ ]* *//' | grep -v '^/var/'; } | sort -u | while IFS= read -r home; do [ "$home" = / ] || places "$home"; done
+[ "$kind" != component ] || killall -9 AudioComponentRegistrar 2>/dev/null # so that the new maker name shows right away
+exit 0

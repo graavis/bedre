@@ -1,5 +1,6 @@
 name: Release
-# Takes the installers from a finished Build run and puts them, with the zips, on the Releases page.
+# Takes the installers from a finished Build run and puts them, with the zips, in a draft on the Releases page. Nobody sees it, and the
+# update notice stays quiet, until Dāvis presses Publish there.
 on: { workflow_dispatch: { inputs: { run: { description: "Number of the Build run", required: true }, version: { description: "For example 1.0.0", required: true }, only: { description: "linux: add just the Linux download to a version that is already out", default: "all" } } } }
 permissions: { contents: write, actions: read }
 jobs:
@@ -14,5 +15,5 @@ jobs:
           for s in mac win; do d=in/$([ $s = mac ] && echo mac || echo windows); [ -d "$d/dist" ] || continue; mkdir -p "z/$s"; cp "$d"/dist/* installer/CREDITS.txt "z/$s/"; cp "$d"/dist/* out/; (cd z/$s && zip -qr "../../out/bedre-v${V%%.*}-$s.zip" .); done
           if [ -d in/linux/dist ]; then cp in/linux/dist/*.tar.gz out/; fi
           (cd in && zip -qr ../out/test-results.zip . -x '*/dist/*')
-          gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" --title "Bedre $V" --notes "Installers and backup zips."
+          gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" --draft --target "$(gh run view "$RUN" --json headSha --jq .headSha)" --title "Bedre $V" --notes "Installers and backup zips."
           gh release upload "v$V" out/* --clobber

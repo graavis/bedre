@@ -8,7 +8,7 @@ cmake --build build-mac --config Release --parallel "$(sysctl -n hw.ncpu)" --tar
 A=build-mac/Bedre_artefacts/Release
 R=$(mktemp -d); S=$(mktemp -d); mkdir -p dist
 for f in "$A/AU/Bedre.component" "$A/VST3/Bedre.vst3" "$A/Standalone/Bedre.app"; do codesign --force --deep --sign - "$f"; codesign --verify --strict "$f"; done
-part() { mkdir -p "$R/$1$3"; ditto "$2" "$R/$1$3/$(basename "$2")"; pkgbuild --quiet --analyze --root "$R/$1" "$R/$1.plist"; plutil -replace 0.BundleIsRelocatable -bool NO "$R/$1.plist"; pkgbuild --quiet --root "$R/$1" --component-plist "$R/$1.plist" --identifier "lv.bedre.drums.$1" --version "$V" --install-location / "$S/$1.pkg"; }
+part() { mkdir -p "$R/$1$3"; ditto "$2" "$R/$1$3/$(basename "$2")"; pkgbuild --quiet --analyze --root "$R/$1" "$R/$1.plist"; plutil -replace 0.BundleIsRelocatable -bool NO "$R/$1.plist"; mkdir -p "$S/scripts-$1"; sed "s|@NEW@|$3/$(basename "$2")|" installer/mac/postinstall > "$S/scripts-$1/postinstall"; chmod 755 "$S/scripts-$1/postinstall"; pkgbuild --quiet --root "$R/$1" --scripts "$S/scripts-$1" --component-plist "$R/$1.plist" --identifier "lv.bedre.drums.$1" --version "$V" --install-location / "$S/$1.pkg"; }
 part au "$A/AU/Bedre.component" /Library/Audio/Plug-Ins/Components
 part vst3 "$A/VST3/Bedre.vst3" /Library/Audio/Plug-Ins/VST3
 part app "$A/Standalone/Bedre.app" /Applications

@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cmake -S . -B build -A x64 -DBEDRE_TESTS=ON
-      - run: cmake --build build --config Release --parallel --target Bedre_All BedreTest
+      - run: cmake --build build --config Release --parallel --target Bedre_All BedreTest BedreHost
       - name: Bedre's own tests
         run: |
           ./build/Release/BedreTest.exe "$(cygpath -w "$PWD/shots")"
@@ -19,6 +19,12 @@ jobs:
           command -v makensis || test -x "/c/Program Files (x86)/NSIS/makensis.exe" || choco install nsis -y --no-progress
           export PATH="$PATH:/c/Program Files (x86)/NSIS"; W=$(cygpath -w "$PWD"); A="$W\\build\\Bedre_artefacts\\Release"
           cd installer && MSYS_NO_PATHCONV=1 makensis -INPUTCHARSET UTF8 -DVERSION=$V "-DVST3=$A\\VST3\\Bedre.vst3" "-DAPP=$A\\Standalone\\Bedre.exe" "-DOUT=$W\\dist\\Bedre $V Setup.exe" windows.nsi
+      - name: Update from the last release
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download --pattern '*Setup.exe' --dir last
+          tests/update.ps1 (Get-ChildItem build -Recurse -Filter BedreHost.exe)[0].FullName (Get-ChildItem last/*.exe).FullName (Get-ChildItem dist/*.exe).FullName
       - name: Install it, validate the installed plugin, uninstall
         shell: pwsh
         run: |
@@ -40,8 +46,13 @@ jobs:
       - name: Bedre's own tests
         run: |
           cmake -S . -B build-mac -DBEDRE_TESTS=ON
-          cmake --build build-mac --config Release --parallel "$(sysctl -n hw.ncpu)" --target BedreTest
+          cmake --build build-mac --config Release --parallel "$(sysctl -n hw.ncpu)" --target BedreTest BedreHost
           T=$(find build-mac -name BedreTest -type f -perm -u+x | head -1); "$T" "$PWD/shots"; "$T" --updates
+      - name: Update from the last release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download --pattern '*.pkg' --dir last
+          tests/update.sh "$(find build-mac -name BedreHost -type f -perm -u+x | head -1)" last/*.pkg dist/*.pkg
       - name: Install it, then Apple's and Tracktion's validators
         run: |
           sudo installer -pkg dist/*.pkg -target /
@@ -58,12 +69,18 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build pkg-config libasound2-dev libcurl4-openssl-dev libfontconfig1-dev libfreetype-dev libx11-dev libxcursor-dev libxext-dev libxi-dev libxinerama-dev libxrandr-dev libxrender-dev xvfb > /dev/null
-      - run: CMAKE_ARGS=-DBEDRE_TESTS=ON TARGETS=BedreTest ./installer/build-linux.sh
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build pkg-config libasound2-dev libcurl4-openssl-dev libfontconfig1-dev libfreetype-dev libx11-dev libxcursor-dev libxext-dev libxi-dev libxinerama-dev libxrandr-dev libxrender-dev xvfb openbox libgtk-3-0 > /dev/null
+      - run: CMAKE_ARGS=-DBEDRE_TESTS=ON TARGETS="BedreTest BedreHost" ./installer/build-linux.sh
       - name: Bedre's own tests
         run: |
           xvfb-run -a build-linux/BedreTest "$PWD/shots"
           xvfb-run -a build-linux/BedreTest --updates || echo "::warning::no release with a Linux download yet, or GitHub did not answer"
+      - name: Update from the last release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download --pattern '*Linux.tar.gz' --dir last
+          p=$(curl -sfL https://www.reaper.fm/download.php | grep -oE 'files/[0-9.x]+/reaper[0-9]+_linux_x86_64\.tar\.xz' | head -1); curl -sfLo reaper.tar.xz "https://www.reaper.fm/$p"; tar -xf reaper.tar.xz
+          xvfb-run -a tests/update.sh "$(find build-linux -name BedreHost -type f | head -1)" last/*.tar.gz dist/*.tar.gz reaper_linux_x86_64/REAPER
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: linux, path: "dist/*\nshots/*" }

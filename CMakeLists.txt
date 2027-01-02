@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.22)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-project(Bedre VERSION 1.0.2 LANGUAGES C CXX)
+project(Bedre VERSION 1.0.3 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -31,7 +31,7 @@ else()
 endif()
 
 juce_add_plugin(Bedre
-  COMPANY_NAME "Bedre" BUNDLE_ID "lv.bedre.drums"
+  COMPANY_NAME "internetadraugi" BUNDLE_ID "lv.bedre.drums"
   PLUGIN_MANUFACTURER_CODE Bdre PLUGIN_CODE Bed1
   FORMATS ${FORMATS} PRODUCT_NAME "Bedre"
   IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE NEEDS_MIDI_OUTPUT FALSE NEEDS_CURL ${NEEDS_CURL}
@@ -66,5 +66,13 @@ if(BEDRE_TESTS)
   target_compile_definitions(BedreTest PRIVATE $<TARGET_PROPERTY:Bedre,COMPILE_DEFINITIONS>)
   if(NOT MSVC)
     target_compile_options(BedreTest PRIVATE -Wno-everything)
+  endif()
+  juce_add_console_app(BedreHost) # opens an installed Bedre from the outside, like a DAW
+  target_sources(BedreHost PRIVATE tests/host.cpp)
+  target_compile_definitions(BedreHost PRIVATE JUCE_PLUGINHOST_VST3=1 JUCE_PLUGINHOST_AU=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_MODAL_LOOPS_PERMITTED=1)
+  target_include_directories(BedreHost PRIVATE "${juce_SOURCE_DIR}/modules/juce_audio_processors_headless/format_types/VST3_SDK" "${JUCE_DIR}/modules/juce_audio_processors_headless/format_types/VST3_SDK")
+  target_link_libraries(BedreHost PRIVATE juce::juce_audio_processors)
+  if(APPLE)
+    target_link_libraries(BedreHost PRIVATE "-framework CoreFoundation")
   endif()
 endif()

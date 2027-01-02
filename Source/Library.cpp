@@ -74,8 +74,28 @@ static juce::PropertiesFile::Options options()
     return o;
 }
 
+// DAWs keep the presets they save in a folder named after the maker, which was "Bedre" up to 1.0.2. Copies them once to where the
+// DAW looks now; the old ones stay, and nothing that is already there is replaced.
+static void copyOldPresets (juce::PropertiesFile& settings)
+{
+    if (settings.getBoolValue ("presetsCopied")) return;
+   #if JUCE_MAC
+    const auto presets = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("Audio/Presets");
+   #elif JUCE_WINDOWS
+    const auto presets = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("VST3 Presets");
+   #else
+    const auto presets = juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile (".vst3/presets");
+   #endif
+    const auto from = presets.getChildFile ("Bedre").getChildFile ("Bedre"), to = presets.getChildFile (JucePlugin_Manufacturer).getChildFile ("Bedre");
+    bool ok = true;
+    for (auto& f : from.findChildFiles (juce::File::findFiles, true))
+        if (const auto t = to.getChildFile (f.getRelativePathFrom (from)); ! t.exists()) ok = t.getParentDirectory().createDirectory().wasOk() && f.copyFileTo (t) && ok;
+    if (ok) settings.setValue ("presetsCopied", true);
+}
+
 Library::Library() : settings (options())
 {
+    copyOldPresets (settings);
     loadGrooves();
     loadPresets();
     loadFactory();

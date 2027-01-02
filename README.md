@@ -35,7 +35,9 @@ The Mac and Windows installers are not signed, so your computer will warn you th
 - **Windows:** close your music app and open the `.exe`. If Windows says it protected your PC, choose More info, then Run anyway.
 - **Linux:** close your music app and unpack the download. In a terminal in that folder, run `./install.sh`. It puts Bedre in `~/.vst3` and needs no administrator rights. `./install.sh remove` takes it out again.
 
-Bedre is then under instruments, by the maker Bedre. If it doesn't show up, let your music app rescan its plugins.
+To update, run the new installer: it removes older copies of Bedre wherever they are, and keeps your settings, saved kits and sounds.
+
+Bedre is then under instruments, by the maker internetadraugi. If it doesn't show up, let your music app rescan its plugins.
 
 ## New versions
 
